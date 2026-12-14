@@ -19,7 +19,7 @@ goatcounter = ""
 [verification]
 # Коды подтверждения прав на сайт (только значение content="...").
 # Google Search Console → «Тег HTML»: <meta name="google-site-verification" content="ВОТ_ЭТО">
-google = ""
+google = "Yc3DlQcm52ZfFI6tQgznkPoL6K-F_rezHb0ZiYJq9EU"
 # Яндекс Вебмастер → «Метатег»: <meta name="yandex-verification" content="ВОТ_ЭТО">
 yandex = ""
 # Bing Webmaster Tools → «HTML Meta Tag»: <meta name="msvalidate.01" content="ВОТ_ЭТО">
