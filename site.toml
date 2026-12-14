@@ -14,7 +14,7 @@ instagram = "https://www.instagram.com/ayaldama_kg/"
 [analytics]
 # Код сайта в GoatCounter: для https://ayaldama.goatcounter.com впишите "ayaldama".
 # Пусто — счётчик не подключается.
-goatcounter = ""
+goatcounter = "ayaldama"
 
 [verification]
 # Коды подтверждения прав на сайт (только значение content="...").
