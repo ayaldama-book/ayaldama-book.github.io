@@ -551,7 +551,6 @@ def build(out: Path, force_images: bool = False) -> None:
         dst.write_text(env.get_template(template).render(**ctx), "utf-8", newline="\n")
 
     sitemap: list[dict] = []
-    redirects = 0
 
     for lang in langs:
         L = data[lang]
@@ -649,10 +648,6 @@ def build(out: Path, force_images: bool = False) -> None:
             write(url, "story.html", dict(common, page=page))
             sitemap.append({"page": page, "lastmod": changed(s["file"], story_img[n]["src"]),
                             "images": [absu(story_img[n]["w960"])]})
-            # короткий адрес с номером (/ru/7/) перенаправляет на адрес с названием
-            write(u(f"/{lang}/{n}/"), "redirect.html",
-                  dict(html_lang=ui["hreflang"], title=s["title"], target=url, target_abs=absu(url)))
-            redirects += 1
 
         # ---- эпилог
         og = absu(imgs.versioned(imgs.generated(
@@ -730,9 +725,8 @@ def build(out: Path, force_images: bool = False) -> None:
     (out / ".nojekyll").write_text("", "utf-8")
     imgs.prune()
 
-    pages = sum(1 for _ in out.rglob("*.html")) - redirects
-    print(f"Готово: {pages} HTML-страниц и {redirects} перенаправлений со старых адресов; "
-          f"картинок создано {imgs.made}, взято из кэша {imgs.reused} → {out}")
+    pages = sum(1 for _ in out.rglob("*.html"))
+    print(f"Готово: {pages} HTML-страниц; картинок создано {imgs.made}, взято из кэша {imgs.reused} → {out}")
 
 
 def serve(out: Path, port: int) -> None:
