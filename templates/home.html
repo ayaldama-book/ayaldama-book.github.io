@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block main %}
+<main id="main" class="home">
+  <section class="hero">
+    <img class="hero-cover" src="{{ page.cover.w320 }}" srcset="{{ page.cover.w320 }} 320w, {{ page.cover.w640 }} 640w" sizes="(min-width: 720px) 220px, 108px" width="{{ page.cover.size[0] }}" height="{{ page.cover.size[1] }}" alt="{{ ui.cover_alt }}" fetchpriority="high">
+    <div class="hero-text">
+      <h1 class="hero-title">{{ book.title }}</h1>
+      <p class="hero-sub">{{ book.subtitle|typo(lang) }}</p>
+      <p class="hero-meta"><span>{{ book.author }}</span><span>{{ book.place_year }}</span><span>{{ book.count_label }}</span><span class="age age-sm" title="{{ ui.age_badge_title }}">18+</span></p>
+    </div>
+    <div class="hero-actions">
+      <a class="btn btn-primary" id="start-btn" href="{{ toc[0].url }}" data-goatcounter-click="start-reading">{{ ui.start_reading }}{{ icon('right') }}</a>
+      <a class="btn continue-btn" id="continue-btn" href="{{ toc[0].url }}" hidden><span>{{ ui.continue_reading }}</span><small></small></a>
+    </div>
+  </section>
+  <section class="contents" id="contents" aria-labelledby="contents-title">
+    <h2 class="section-title" id="contents-title">{{ ui.contents }}</h2>
+    <ol class="story-list" role="list">
+      {% for t in toc %}
+      <li data-slug="{{ t.slug }}">
+        <a href="{{ t.url }}">
+          <img src="{{ t.img.w240 }}" srcset="{{ t.img.w240 }} 240w, {{ t.img.w480 }} 480w" sizes="(min-width: 980px) 230px, 64px" width="{{ t.img.size[0] }}" height="{{ t.img.size[1] }}" alt="" loading="lazy" decoding="async">
+          <span class="n">{{ fmt(ui.story_n, n=t.n) }}</span>
+          <span class="t">{{ t.title|typo(lang) }}</span>
+          <span class="m">{{ fmt(ui.read_time, n=t.minutes) }}</span>
+        </a>
+      </li>
+      {% endfor %}
+      <li data-slug="epilogue">
+        <a href="{{ epilogue_url }}">
+          <img src="{{ epi_img.w240 }}" srcset="{{ epi_img.w240 }} 240w, {{ epi_img.w480 }} 480w" sizes="(min-width: 980px) 230px, 64px" width="{{ epi_img.size[0] }}" height="{{ epi_img.size[1] }}" alt="" loading="lazy" decoding="async">
+          <span class="n">{{ book.title }}</span>
+          <span class="t">{{ epilogue.title }}</span>
+          <span class="m">{{ fmt(ui.read_time, n=epilogue.minutes) }}</span>
+        </a>
+      </li>
+    </ol>
+    <p class="more-link"><a class="btn" href="{{ about_url }}">{{ icon('book') }}{{ ui.about }}</a></p>
+  </section>
+</main>
+{% endblock %}

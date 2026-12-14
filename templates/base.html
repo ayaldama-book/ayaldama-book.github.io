@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="{{ html_lang }}" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ page.title }}</title>
+<script>
+(function(d){var s={};try{s=JSON.parse(localStorage.getItem('ayaldama:settings'))||{};if(localStorage.getItem('ayaldama:cw'))d.classList.add('cw-ok')}catch(e){}
+d.classList.add('js');d.dataset.theme=s.theme||'auto';d.dataset.font=s.font||'literata';d.dataset.spacing=s.spacing||'normal';d.dataset.align=s.align||'left';if(s.size)d.style.setProperty('--fs',s.size+'px');
+var f={literata:'literata',ptserif:'pt-serif',roboto:'roboto',ptsans:'pt-sans',book:'roboto-condensed'}[d.dataset.font],sub='{{ 'latin' if html_lang == 'en' else 'cyrillic' }}';
+function pl(n,w){var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='anonymous';l.href='{{ prefix }}/fonts/'+n+'-'+sub+'-'+w+'-normal.woff2';document.head.appendChild(l)}
+pl('roboto-condensed',700);{% if page.kind in ('story', 'epilogue') %}if(f)pl(f,400);{% endif %}
+
+})(document.documentElement);
+</script>
+<meta name="description" content="{{ page.description }}">
+<meta name="author" content="{{ book.author }}">
+{% if page.kind == '404' %}
+<meta name="robots" content="noindex">
+{% else %}
+<meta name="robots" content="index, follow, max-image-preview:large">
+{% endif %}
+{% if page.canonical %}
+<link rel="canonical" href="{{ page.canonical }}">
+{% endif %}
+{% for a in page.alternates %}
+<link rel="alternate" hreflang="{{ a.hreflang }}" href="{{ a.href }}">
+{% endfor %}
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11142a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="{{ u('/favicon.ico') }}" sizes="48x48">
+<link rel="icon" href="{{ u('/favicon.svg') }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ u('/apple-touch-icon.png') }}">
+<link rel="manifest" href="{{ u('/manifest.webmanifest') }}">
+<link rel="stylesheet" href="{{ css_url }}">
+<script src="{{ js_url }}" defer></script>
+<meta property="og:site_name" content="{{ book.title }}">
+<meta property="og:type" content="{{ page.og_type }}">
+<meta property="og:title" content="{{ page.og_title }}">
+<meta property="og:description" content="{{ page.description }}">
+{% if page.canonical %}
+<meta property="og:url" content="{{ page.canonical }}">
+{% endif %}
+<meta property="og:image" content="{{ page.og_image }}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ page.og_image_alt }}">
+<meta property="og:locale" content="{{ ui.og_locale }}">
+{% for l in langs if data[l].ui.og_locale != ui.og_locale %}
+<meta property="og:locale:alternate" content="{{ data[l].ui.og_locale }}">
+{% endfor %}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ page.og_title }}">
+<meta name="twitter:description" content="{{ page.description }}">
+<meta name="twitter:image" content="{{ page.og_image }}">
+<meta name="twitter:image:alt" content="{{ page.og_image_alt }}">
+{% set ver = cfg.get('verification', {}) %}
+{% if ver.get('google') %}
+<meta name="google-site-verification" content="{{ ver.google }}">
+{% endif %}
+{% if ver.get('yandex') %}
+<meta name="yandex-verification" content="{{ ver.yandex }}">
+{% endif %}
+{% if ver.get('bing') %}
+<meta name="msvalidate.01" content="{{ ver.bing }}">
+{% endif %}
+{% if page.jsonld %}
+<script type="application/ld+json">{{ page.jsonld }}</script>
+{% endif %}
+{% block head %}{% endblock %}
+</head>
+<body data-kind="{{ page.kind }}" data-lang="{{ lang }}" data-slug="{{ page.slug }}">
+<a class="skip" href="#main">{{ ui.skip_to_content }}</a>
+{% block bar %}
+<header class="bar" id="bar">
+  <a class="icon-btn" href="{{ home_url }}#contents" data-open="toc" aria-label="{{ ui.contents }}" title="{{ ui.contents }}">{{ icon('list') }}</a>
+  <a class="brand" href="{{ home_url }}">{{ book.title }}</a>
+  <details class="menu lang-menu">
+    <summary class="icon-btn" aria-label="{{ ui.language }}: {{ ui.lang_name }}" title="{{ ui.choose_language }}">{{ icon('globe') }}<span>{{ ui.lang_short }}</span></summary>
+    <div class="menu-pop">
+      {% for l in page.langlinks %}
+      <a href="{{ l.href }}" hreflang="{{ l.hreflang }}" lang="{{ l.hreflang }}" data-lang-link="{{ l.lang }}"{% if l.current %} aria-current="page"{% endif %} data-goatcounter-click="lang-{{ l.lang }}" data-goatcounter-title="{{ lang }} → {{ l.lang }}">{{ l.name }}{% if l.current %}{{ icon('check') }}{% endif %}</a>
+      {% endfor %}
+    </div>
+  </details>
+  <button class="icon-btn js-only" type="button" data-open="settings" aria-label="{{ ui.settings }}" title="{{ ui.settings }}">{{ icon('type') }}</button>
+</header>
+{% endblock %}
+{% block cw %}
+<aside class="cw" aria-label="18+">
+  <span class="age" title="{{ ui.age_badge_title }}">18+</span>
+  <p>{{ ui.content_warning|typo(lang) }}</p>
+  <button type="button" class="cw-btn js-only" data-cw-ok>{{ ui.content_warning_ok }}</button>
+</aside>
+{% endblock %}
+{% block main %}{% endblock %}
+{% block footer %}
+<footer class="foot">
+  <div class="foot-in">
+    <nav class="foot-nav" aria-label="{{ ui.language }}">
+      {% for l in page.langlinks %}
+      <a href="{{ l.href }}" hreflang="{{ l.hreflang }}" lang="{{ l.hreflang }}" data-lang-link="{{ l.lang }}"{% if l.current %} aria-current="page"{% endif %}>{{ l.name }}</a>
+      {% endfor %}
+    </nav>
+    <nav class="foot-nav">
+      <a href="{{ home_url }}">{{ ui.home }}</a>
+      <a href="{{ home_url }}#contents">{{ ui.contents }}</a>
+      <a href="{{ about_url }}">{{ ui.about }}</a>
+      <a href="{{ cfg.instagram }}" target="_blank" rel="noopener" data-goatcounter-click="instagram">Instagram</a>
+    </nav>
+    <p>© 2023 {{ book.author }}. {{ book.legal.footer_license }}</p>
+  </div>
+</footer>
+{% endblock %}
+{% block dialogs %}
+{% include "_toc.html" %}
+{% include "_settings.html" %}
+{% endblock %}
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script id="ui-strings" type="application/json">{{ js_ui|tojson }}</script>
+{% if gc_endpoint %}
+<script data-goatcounter="{{ gc_endpoint }}" async src="//gc.zgo.at/count.js"></script>
+{% endif %}
+</body>
+</html>

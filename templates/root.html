@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block head %}
+<script>try{var l=JSON.parse(localStorage.getItem('ayaldama:lang')),m={{ lang_homes|tojson }};if(l&&m[l])location.replace(m[l])}catch(e){}</script>
+{% endblock %}
+{% block bar %}{% endblock %}
+{% block cw %}{% endblock %}
+{% block main %}
+<main id="main" class="root">
+  <header class="root-head">
+    <h1 class="root-title">{{ book.title }}</h1>
+    <p class="root-sub">{{ book.author }} · {{ book.place_year }}</p>
+  </header>
+  <ul class="root-langs" role="list">
+    {% for l in langs %}
+    {% set D = data[l] %}
+    <li lang="{{ D.ui.hreflang }}">
+      <a href="{{ lang_homes[l] }}" data-lang-link="{{ l }}" data-goatcounter-click="root-{{ l }}">
+        <img src="{{ covers[l].w320 }}" srcset="{{ covers[l].w320 }} 320w, {{ covers[l].w640 }} 640w" sizes="(min-width: 760px) 200px, 76px" width="{{ covers[l].size[0] }}" height="{{ covers[l].size[1] }}" alt="{{ D.ui.cover_alt }}">
+        <span class="rl-text">
+          <span class="rl-name">{{ D.ui.lang_name }}</span>
+          <span class="rl-sub">{{ D.book.subtitle }}</span>
+          <span class="rl-go">{{ D.ui.start_reading }}{{ icon('right') }}</span>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="root-note">
+    <span class="age" aria-hidden="true">18+</span>
+    <p>
+      {% for l in langs %}
+      <span lang="{{ data[l].ui.hreflang }}">{{ data[l].ui.age_badge_title }}</span>
+      {% endfor %}
+    </p>
+  </div>
+</main>
+{% endblock %}
+{% block footer %}
+<footer class="foot">
+  <div class="foot-in">
+    <nav class="foot-nav">
+      <a href="{{ cfg.instagram }}" target="_blank" rel="noopener" data-goatcounter-click="instagram">Instagram</a>
+    </nav>
+    <p>© 2023 {{ book.author }}. {{ book.legal.footer_license }}</p>
+  </div>
+</footer>
+{% endblock %}
+{% block dialogs %}{% endblock %}

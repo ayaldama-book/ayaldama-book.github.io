@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block bar %}
+<div class="progress" aria-hidden="true"><span></span></div>
+{{ super() }}
+{% endblock %}
+{% block main %}
+<main id="main" class="story">
+  <header class="story-head">
+    <p class="kicker">{{ page.kicker }}</p>
+    <h1>{{ page.story.title|typo(lang) }}</h1>
+    <p class="story-meta">{{ fmt(ui.read_time, n=page.story.minutes) }}</p>
+  </header>
+  <figure class="figure" style="--ar: {{ page.img.ar }}">
+    <a href="{{ page.img.w960 }}" data-lightbox>
+      <img src="{{ page.img.w480 }}" srcset="{{ page.img.w480 }} 480w, {{ page.img.w960 }} 960w" sizes="(min-width: 1100px) 32rem, (min-width: 720px) 34rem, 100vw" width="{{ page.img.size[0] }}" height="{{ page.img.size[1] }}" alt="{{ page.img_alt }}" fetchpriority="high">
+    </a>
+  </figure>
+  <div class="prose" id="text">
+    {% for p in page.story.paras %}
+    <p>{{ p|typo(lang) }}</p>
+    {% endfor %}
+    {% if page.story.signature %}
+    <p class="signature">{{ page.story.signature|typo(lang) }}</p>
+    {% endif %}
+  </div>
+  <div class="story-end">
+    {% set su = page.canonical|urlencode %}
+    {% set st = page.title|urlencode %}
+    <details class="menu share" data-share data-url="{{ page.canonical }}" data-title="{{ page.title }}">
+      <summary class="btn">{{ icon('share') }}{{ ui.share }}</summary>
+      <div class="menu-pop">
+        <a href="https://t.me/share/url?url={{ su }}&amp;text={{ st }}" target="_blank" rel="noopener" data-goatcounter-click="share-telegram">Telegram</a>
+        <a href="https://wa.me/?text={{ (page.title ~ ' ' ~ page.canonical)|urlencode }}" target="_blank" rel="noopener" data-goatcounter-click="share-whatsapp">WhatsApp</a>
+        <a href="https://vk.com/share.php?url={{ su }}" target="_blank" rel="noopener" data-goatcounter-click="share-vk">VK</a>
+        <a href="https://www.facebook.com/sharer/sharer.php?u={{ su }}" target="_blank" rel="noopener" data-goatcounter-click="share-facebook">Facebook</a>
+        <a href="https://x.com/intent/post?url={{ su }}&amp;text={{ st }}" target="_blank" rel="noopener" data-goatcounter-click="share-x">X</a>
+        <button type="button" class="js-only" data-copy="{{ page.canonical }}" data-goatcounter-click="share-copy">{{ ui.copy_link }}{{ icon('link') }}</button>
+      </div>
+    </details>
+    <nav class="pager" aria-label="{{ ui.contents }}">
+      {% if page.next %}
+      <a class="pager-next" href="{{ page.next.url }}" rel="next">
+        {% if page.next.thumb %}
+        <img src="{{ page.next.thumb }}" width="64" height="80" alt="" loading="lazy" decoding="async">
+        {% endif %}
+        <span class="pager-text"><span class="pager-label">{{ page.next.label }}</span><span class="pager-title">{{ page.next.title|typo(lang) }}</span></span>
+        {{ icon('right') }}
+      </a>
+      {% endif %}
+      <div class="pager-row">
+        {% if page.prev %}
+        <a class="pager-prev" href="{{ page.prev.url }}" rel="prev">{{ icon('left') }}<span>{{ page.prev.label }}</span></a>
+        {% endif %}
+        <a class="pager-toc" href="{{ home_url }}#contents" data-open="toc">{{ icon('list') }}<span>{{ ui.contents }}</span></a>
+      </div>
+    </nav>
+  </div>
+</main>
+{% endblock %}
+{% block dialogs %}
+{{ super() }}
+<dialog class="lightbox" id="lightbox" aria-label="{{ page.img_alt }}">
+  <img alt="{{ page.img_alt }}">
+  <button type="button" class="icon-btn lightbox-close" data-close aria-label="{{ ui.close }}">{{ icon('close') }}</button>
+</dialog>
+{% endblock %}

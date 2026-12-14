@@ -1,0 +1,52 @@
+<dialog class="sheet settings-sheet" id="settings" aria-labelledby="settings-title">
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <h2 id="settings-title" tabindex="-1" autofocus>{{ ui.settings }}</h2>
+      <button type="button" class="icon-btn" data-close aria-label="{{ ui.close }}">{{ icon('close') }}</button>
+    </div>
+    <form class="sheet-body settings" id="settings-form">
+      <p class="prose preview">{{ ui.preview_text|typo(lang) }}</p>
+      <fieldset class="field">
+        <legend>{{ ui.theme }}</legend>
+        <div class="swatches">
+          {% for t in THEMES %}
+          <label class="swatch" data-swatch="{{ t }}"><input type="radio" name="theme" value="{{ t }}"><span class="sw" aria-hidden="true"></span><span class="sw-name">{{ ui['theme_' ~ t] }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <fieldset class="field">
+        <legend>{{ ui.font }}</legend>
+        <div class="fonts">
+          {% for key, name in FONTS %}
+          <label class="font-opt" data-font-opt="{{ key }}"><input type="radio" name="font" value="{{ key }}"><span>{{ name or (ui.font_book if key == 'book' else ui.font_system) }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div class="field">
+        <span class="legend" id="size-label">{{ ui.font_size }}</span>
+        <div class="stepper" role="group" aria-labelledby="size-label">
+          <button type="button" class="step step-minus" data-size="-1" aria-label="{{ ui.smaller }}">A−</button>
+          <output id="size-value" aria-live="polite">18</output>
+          <button type="button" class="step step-plus" data-size="1" aria-label="{{ ui.larger }}">A+</button>
+        </div>
+      </div>
+      <fieldset class="field">
+        <legend>{{ ui.spacing }}</legend>
+        <div class="segmented">
+          {% for v in ['compact', 'normal', 'wide'] %}
+          <label><input type="radio" name="spacing" value="{{ v }}"><span>{{ icon('lh-' ~ v) }}{{ ui['spacing_' ~ v] }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <fieldset class="field">
+        <legend>{{ ui.align }}</legend>
+        <div class="segmented">
+          {% for v in ['left', 'justify'] %}
+          <label><input type="radio" name="align" value="{{ v }}"><span>{{ icon('align-' ~ v) }}{{ ui['align_' ~ v] }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <button type="button" class="btn btn-wide" data-reset>{{ ui.reset }}</button>
+    </form>
+  </div>
+</dialog>

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block main %}
+<main id="main" class="page about">
+  <header class="about-head">
+    <img class="about-cover" src="{{ page.cover.w320 }}" srcset="{{ page.cover.w320 }} 320w, {{ page.cover.w640 }} 640w" sizes="(min-width: 720px) 200px, 120px" width="{{ page.cover.size[0] }}" height="{{ page.cover.size[1] }}" alt="{{ ui.cover_alt }}">
+    <div>
+      <p class="kicker">{{ ui.about }}</p>
+      <h1 class="about-title">{{ book.title }}</h1>
+      <p class="hero-sub">{{ book.subtitle|typo(lang) }}</p>
+      <p class="hero-meta"><span>{{ book.author }}</span><span>{{ book.place_year }}</span><span>{{ book.count_label }}</span></p>
+    </div>
+  </header>
+  <p><a class="btn btn-primary" href="{{ toc[0].url }}">{{ ui.start_reading }}{{ icon('right') }}</a></p>
+
+  <section class="about-sec">
+    <h2>{{ book.review.heading }}</h2>
+    <blockquote class="review">
+      {% for p in book.review.text.strip().split('\n\n') %}
+      <p>{{ p|typo(lang) }}</p>
+      {% endfor %}
+      <footer>{{ book.review.author }}</footer>
+    </blockquote>
+  </section>
+
+  <section class="about-sec">
+    <h2>{{ ui.credits }}</h2>
+    <dl class="credits">
+      {% for c in book.credits %}
+      <div><dt>{{ c.role }}</dt><dd>{{ c.name }}</dd></div>
+      {% endfor %}
+    </dl>
+  </section>
+
+  <section class="about-sec legal">
+    <h2>{{ book.legal.disclaimer_heading }}</h2>
+    {% for p in book.legal.disclaimer.strip().split('\n\n') %}
+    <p>{{ p|typo(lang) }}</p>
+    {% endfor %}
+    <p class="age-notice"><span class="age age-sm">18+</span><span>{{ book.legal.age_notice|typo(lang) }}</span></p>
+  </section>
+
+  <section class="about-sec">
+    <a class="btn" href="{{ cfg.instagram }}" target="_blank" rel="noopener" data-goatcounter-click="instagram">{{ icon('instagram') }}{{ ui.instagram }}</a>
+  </section>
+
+  <nav class="pager about-pager" aria-label="{{ ui.contents }}">
+    <div class="pager-row">
+      {% if page.prev %}
+      <a class="pager-prev" href="{{ page.prev.url }}" rel="prev">{{ icon('left') }}<span>{{ page.prev.label }}</span></a>
+      {% endif %}
+      <a class="pager-toc" href="{{ home_url }}#contents" data-open="toc">{{ icon('list') }}<span>{{ ui.contents }}</span></a>
+    </div>
+  </nav>
+</main>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block bar %}{% endblock %}
+{% block cw %}{% endblock %}
+{% block main %}
+<main id="main" class="root not-found">
+  <h1 class="nf-code"><a href="{{ u('/') }}">{{ book.title }}</a> <span>404</span></h1>
+  {% for l in langs %}
+  {% set D = data[l] %}
+  <section class="nf-sec" lang="{{ D.ui.hreflang }}">
+    <h2>{{ D.ui.not_found_title }}</h2>
+    <p>{{ D.ui.not_found_text }}</p>
+    <a class="btn" href="{{ lang_homes[l] }}">{{ D.ui.back_home }}{{ icon('right') }}</a>
+  </section>
+  {% endfor %}
+</main>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block dialogs %}{% endblock %}

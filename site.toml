@@ -1,0 +1,26 @@
+# Настройки сайта «Аялдама».
+# После изменения закоммитьте файл — GitHub Actions пересоберёт сайт сам.
+
+# Адрес сайта без слэша на конце. Если позже купите домен,
+# поменяйте здесь (и добавьте домен в Settings → Pages репозитория).
+base_url = "https://ayaldama-book.github.io"
+
+# Порядок языков в переключателе. Папки с текстами: content/<код>/
+languages = ["ky", "ru", "en"]
+
+# Ссылки
+instagram = "https://www.instagram.com/ayaldama_kg/"
+
+[analytics]
+# Код сайта в GoatCounter: для https://ayaldama.goatcounter.com впишите "ayaldama".
+# Пусто — счётчик не подключается.
+goatcounter = ""
+
+[verification]
+# Коды подтверждения прав на сайт (только значение content="...").
+# Google Search Console → «Тег HTML»: <meta name="google-site-verification" content="ВОТ_ЭТО">
+google = ""
+# Яндекс Вебмастер → «Метатег»: <meta name="yandex-verification" content="ВОТ_ЭТО">
+yandex = ""
+# Bing Webmaster Tools → «HTML Meta Tag»: <meta name="msvalidate.01" content="ВОТ_ЭТО">
+bing = ""

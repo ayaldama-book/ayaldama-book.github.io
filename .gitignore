@@ -1,0 +1,22 @@
+# Исходники книги (PDF и DOCX) в репозиторий не добавляем
+books_pdf/
+books_docx/
+
+# Результат сборки и кэш картинок
+_site/
+.cache/
+
+# Python и системный мусор
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Локальные настройки редактора
+.claude/
+.vscode/
+.idea/

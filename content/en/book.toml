@@ -1,0 +1,46 @@
+# About the book (English version)
+
+title = "Ayaldama"
+title_translation = "Bus stop"
+subtitle = "A book about harassment on public transport"
+author = "Aleksandra Titova"
+place_year = "Bishkek 2023"
+count_label = "55 stories"
+
+# For search engines and link previews (home page of this language)
+home_title = "Ayaldama — a book about harassment on public transport"
+description = "Ayaldama by Aleksandra Titova: 55 true stories of harassment on public transport. Read the book online for free in English, Kyrgyz and Russian."
+
+[review]
+heading = "Review"
+author = "Savia Hasanova"
+text = """
+The book documents the real stories of heroines and heroes who have experienced harassment in public transport. The fear, shame, and shock they felt are familiar to most women and girls, including myself.
+
+Nevertheless, the book motivates. It motivates us not to stand by when we witness harassment. With each subsequent story read, a strong sense of injustice builds up, one that needs to be fought against. I believe that after finishing the book “Ayaldama,” many of us will no longer remain silent when we hear or see a harasser in public transport.
+"""
+
+[[credits]]
+role = "Concept/illustrations"
+name = "Aleksandra Titova"
+
+[[credits]]
+role = "Text editor"
+name = "Aidai Erkebaeva"
+
+[[credits]]
+role = "Research consultant"
+name = "Savia Hasanova"
+
+[legal]
+age_notice = "To avoid possible violation of the law “On measures to prevent harm to the health, physical, intellectual, mental, spiritual, and moral development of children in the Kyrgyz Republic,” this book is intended for reading by individuals over 18 years of age."
+disclaimer_heading = "Disclaimer"
+disclaimer = """
+The book was created as part of the program “Art as a means of self-expression” implemented with the support of the Soros Foundation – Kyrgyzstan.
+
+This material is available for free copying, adaptation, and distribution in any medium and format, with the mandatory attribution to the author, for any purpose except commercial use.
+
+The content of the book is the responsibility of the author. The opinions expressed in the material do not necessarily reflect the views of the Soros Foundation – Kyrgyzstan.
+"""
+# Short line for the site footer
+footer_license = "Free to share with attribution to the author, for non-commercial purposes."

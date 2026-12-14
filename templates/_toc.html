@@ -1,0 +1,21 @@
+<dialog class="sheet toc-sheet" id="toc" aria-labelledby="toc-title">
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <h2 id="toc-title" tabindex="-1" autofocus>{{ ui.contents }}</h2>
+      <button type="button" class="icon-btn" data-close aria-label="{{ ui.close }}">{{ icon('close') }}</button>
+    </div>
+    <div class="toc-search">
+      <input type="search" id="toc-filter" placeholder="{{ ui.filter_placeholder }}" aria-label="{{ ui.filter_placeholder }}" autocomplete="off" enterkeyhint="go">
+    </div>
+    <div class="sheet-body">
+      <ol class="toc-list" role="list">
+        {% for t in toc %}
+        <li data-slug="{{ t.slug }}" data-n="{{ t.n }}" data-q="{{ t.n }} {{ t.title|lower }}"><a href="{{ t.url }}"{% if page.slug == t.slug %} aria-current="page"{% endif %}><span class="n">{{ t.n }}</span><span class="t">{{ t.title|typo(lang) }}</span><span class="m">{{ fmt(ui.read_time, n=t.minutes) }}</span></a></li>
+        {% endfor %}
+        <li data-slug="epilogue" data-q="{{ epilogue.title|lower }}"><a href="{{ epilogue_url }}"{% if page.slug == 'epilogue' %} aria-current="page"{% endif %}><span class="n">·</span><span class="t">{{ epilogue.title }}</span><span class="m">{{ fmt(ui.read_time, n=epilogue.minutes) }}</span></a></li>
+        <li data-q="{{ ui.about|lower }}"><a href="{{ about_url }}"{% if page.slug == 'about' %} aria-current="page"{% endif %}><span class="n">·</span><span class="t">{{ ui.about }}</span><span class="m"></span></a></li>
+      </ol>
+      <p class="toc-empty" hidden>{{ ui.nothing_found }}</p>
+    </div>
+  </div>
+</dialog>
