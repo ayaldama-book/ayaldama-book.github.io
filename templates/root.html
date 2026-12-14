@@ -41,7 +41,10 @@
     <nav class="foot-nav">
       <a href="{{ cfg.instagram }}" target="_blank" rel="noopener" data-goatcounter-click="instagram">Instagram</a>
     </nav>
-    <p>© 2023 {{ book.author }}. {{ book.legal.footer_license }}</p>
+    <div class="foot-legal">
+      <img class="cc-badge" src="{{ cc_badge }}" width="88" height="31" alt="Creative Commons BY" loading="lazy" decoding="async">
+      <p>© 2023 {{ book.author }}. {{ book.legal.footer_license }}</p>
+    </div>
   </div>
 </footer>
 {% endblock %}

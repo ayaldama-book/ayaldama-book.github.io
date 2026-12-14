@@ -26,6 +26,7 @@ import socketserver
 import subprocess
 import sys
 import tomllib
+import unicodedata
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -136,6 +137,28 @@ def plain_excerpt(paras: list[str], limit: int = 160) -> str:
     return cut.rstrip(" ,;:–—-") + "…"
 
 
+# Транслитерация для адресов страниц: «Раскрытая мужская ладонь» → raskrytaya-muzhskaya-ladon
+TRANSLIT = {
+    "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "yo", "ж": "zh", "з": "z", "и": "i",
+    "й": "y", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t",
+    "у": "u", "ф": "f", "х": "kh", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "shch", "ъ": "", "ы": "y", "ь": "",
+    "э": "e", "ю": "yu", "я": "ya", "ң": "ng", "ө": "o", "ү": "u",
+}
+TRANSLIT_KY = {"ж": "j", "х": "h"}  # как принято в кыргызской латинице: Жалал-Абад → Jalal-Abad
+RESERVED_PATHS = {"epilogue", "about"}
+
+
+def slugify(text: str, lang: str, limit: int = 80) -> str:
+    table = {**TRANSLIT, **(TRANSLIT_KY if lang == "ky" else {})}
+    s = unicodedata.normalize("NFKC", text).lower().replace("’", "").replace("'", "")
+    s = "".join(table.get(ch, ch) for ch in s)
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()  # é → e
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    if len(s) > limit:
+        s = s[: limit + 1].rsplit("-", 1)[0]
+    return s
+
+
 def count_words(paras: list[str]) -> int:
     return sum(len(p.split()) for p in paras)
 
@@ -156,6 +179,14 @@ def load_language(lang: str) -> dict:
         stories.append({"n": int(path.stem), "slug": str(int(path.stem)), "file": path, "title": meta["title"],
                         "signature": meta.get("signature", ""), "paras": paras, "words": count_words(paras)})
     stories.sort(key=lambda s: s["n"])
+    # адрес истории — по её названию на этом языке; номер остаётся внутренним ключом (slug)
+    used = set(RESERVED_PATHS)
+    for s in stories:
+        path = slugify(s["title"], lang)
+        if not path or path.isdigit() or path in used:
+            path = f"{path}-{s['n']}".strip("-")
+        used.add(path)
+        s["path"] = path
     meta, paras = read_md(base / "epilogue.md")
     epilogue = {"slug": "epilogue", "file": base / "epilogue.md", "title": meta.get("title") or ui["epilogue"],
                 "signature": meta.get("signature", ""), "paras": paras, "words": count_words(paras)}
@@ -274,23 +305,21 @@ def make_og_home(cover: Path, title: str, subtitle: str, line3: str, button: str
     return canvas
 
 
-def make_og_root(covers: list[Path], title: str, line: str) -> Image.Image:
-    canvas = Image.new("RGB", (OG_W, OG_H), WHITE)
-    draw = ImageDraw.Draw(canvas)
-    draw.rectangle((0, 0, OG_W, 13), fill=RED)
-    t_font = og_font(64, 700)
-    draw.text(((OG_W - draw.textlength(title, font=t_font)) / 2, 40), title, font=t_font, fill=RED)
-    l_font = og_font(28, 400)
-    draw.text(((OG_W - draw.textlength(line, font=l_font)) / 2, 118), line, font=l_font, fill=MUTED)
-    ch = 430
-    imgs = [Image.open(c).convert("RGB") for c in covers]
-    cw = round(imgs[0].width * ch / imgs[0].height)
-    gap = 44
-    x = (OG_W - (len(imgs) * cw + (len(imgs) - 1) * gap)) // 2
-    for im in imgs:
-        canvas.paste(im.resize((cw, ch), Image.LANCZOS), (x, OG_H - ch - 34))
-        draw.rectangle((x, OG_H - ch - 34, x + cw - 1, OG_H - 35), outline=(225, 225, 232), width=1)
-        x += cw + gap
+def make_og_cover(cover: Path) -> Image.Image:
+    """Превью корня сайта: одна обложка по центру на светлом фоне.
+    Обложка целиком видна и в квадратной миниатюре, которую делают некоторые мессенджеры."""
+    canvas = Image.new("RGB", (OG_W, OG_H), (240, 240, 243))
+    cov = Image.open(cover).convert("RGB")
+    margin = 34
+    ch = OG_H - 2 * margin
+    cw = round(cov.width * ch / cov.height)
+    cov = cov.resize((cw, ch), Image.LANCZOS)
+    x = (OG_W - cw) // 2
+    shadow = Image.new("RGBA", (cw + 80, ch + 80), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rectangle((40, 40, cw + 40, ch + 40), fill=(0, 0, 0, 80))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(16))
+    canvas.paste(shadow, (x - 40, margin - 32), shadow)
+    canvas.paste(cov, (x, margin))
     return canvas
 
 
@@ -488,16 +517,21 @@ def build(out: Path, force_images: bool = False) -> None:
     story_img = {n: art(IMAGES / "stories" / f"{n:02d}.jpg", f"s/{n:02d}") for n in numbers}
     epi_img = art(IMAGES / "epilogue.jpg", "epilogue")
     cover_img = {lang: art(IMAGES / f"cover-{lang}.jpg", f"cover-{lang}", (320, 640)) for lang in langs}
+    cc_badge = imgs.resized(IMAGES / "cc-by.png", "img/cc-by.png", 264)  # значок лицензии из книги, 88×31 на экране
 
     env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=True, undefined=StrictUndefined,
                       trim_blocks=True, lstrip_blocks=True)
     env.filters["typo"] = typograph
     env.globals.update(u=u, fmt=fmt, icon=icon, FONTS=FONTS, THEMES=THEMES, cfg=cfg, gc_endpoint=gc_endpoint,
                        css_url=u("/" + css_name), js_url=u("/" + js_name), langs=langs, data=data,
-                       total=len(numbers), prefix=prefix)
+                       total=len(numbers), prefix=prefix, cc_badge=cc_badge)
+
+    story_paths = {lang: {s["slug"]: s["path"] for s in data[lang]["stories"]} for lang in langs}
 
     def page_url(lang: str, slug: str) -> str:
-        return u(f"/{lang}/") if slug == "home" else u(f"/{lang}/{slug}/")
+        if slug == "home":
+            return u(f"/{lang}/")
+        return u(f"/{lang}/{story_paths[lang].get(slug, slug)}/")
 
     root_url = u("/")
 
@@ -517,6 +551,7 @@ def build(out: Path, force_images: bool = False) -> None:
         dst.write_text(env.get_template(template).render(**ctx), "utf-8", newline="\n")
 
     sitemap: list[dict] = []
+    redirects = 0
 
     for lang in langs:
         L = data[lang]
@@ -614,6 +649,10 @@ def build(out: Path, force_images: bool = False) -> None:
             write(url, "story.html", dict(common, page=page))
             sitemap.append({"page": page, "lastmod": changed(s["file"], story_img[n]["src"]),
                             "images": [absu(story_img[n]["w960"])]})
+            # короткий адрес с номером (/ru/7/) перенаправляет на адрес с названием
+            write(u(f"/{lang}/{n}/"), "redirect.html",
+                  dict(html_lang=ui["hreflang"], title=s["title"], target=url, target_abs=absu(url)))
+            redirects += 1
 
         # ---- эпилог
         og = absu(imgs.versioned(imgs.generated(
@@ -641,18 +680,20 @@ def build(out: Path, force_images: bool = False) -> None:
     R = data[root_lang]
     titles = list(dict.fromkeys(data[l]["book"]["title"] for l in langs))
     root_title = " · ".join(titles)
+    # в превью ссылки на корень — только русская обложка и русское название
     og_root = absu(imgs.versioned(imgs.generated(
-        "img/og/root.jpg", [*(file_digest(cover_img[l]["src"]) for l in langs), root_title, this_script],
-        lambda: make_og_root([cover_img[l]["src"] for l in langs], root_title.upper(),
-                             "  ·  ".join(data[l]["book"]["count_label"] for l in langs)))))
+        "img/og/root.jpg", [file_digest(cover_img[root_lang]["src"]), this_script],
+        lambda: make_og_cover(cover_img[root_lang]["src"]))))
+    site_ld = {"@context": "https://schema.org", "@type": "WebSite", "@id": absu(root_url) + "#website",
+               "url": absu(root_url), "name": R["book"]["title"],
+               "inLanguage": [data[l]["ui"]["hreflang"] for l in langs]}
+    if len(titles) > 1:
+        site_ld["alternateName"] = [t for t in titles if t != R["book"]["title"]]
     page = dict(kind="root", slug="root", url=root_url, canonical=absu(root_url), alternates=alternates("home"),
                 langlinks=lang_links("home", None), prev=None, next=None,
                 title=f"{root_title} — " + " / ".join(data[l]["book"]["count_label"] for l in langs),
-                og_title=root_title, description=R["book"]["description"], og_type="website", og_image=og_root,
-                og_image_alt=root_title,
-                jsonld=jsonld({"@context": "https://schema.org", "@type": "WebSite", "@id": absu(root_url) + "#website",
-                               "url": absu(root_url), "name": root_title,
-                               "inLanguage": [data[l]["ui"]["hreflang"] for l in langs]}))
+                og_title=R["book"]["home_title"], description=R["book"]["description"], og_type="website",
+                og_image=og_root, og_image_alt=R["ui"]["cover_alt"], jsonld=jsonld(site_ld))
     root_ctx = dict(lang=root_lang, html_lang=R["ui"]["hreflang"], ui=R["ui"], book=R["book"], toc=[], js_ui={},
                     home_url=root_url, about_url="", epilogue_url="", covers=cover_img,
                     lang_homes={l: page_url(l, "home") for l in langs})
@@ -689,8 +730,9 @@ def build(out: Path, force_images: bool = False) -> None:
     (out / ".nojekyll").write_text("", "utf-8")
     imgs.prune()
 
-    pages = sum(1 for _ in out.rglob("*.html"))
-    print(f"Готово: {pages} HTML-страниц; картинок создано {imgs.made}, взято из кэша {imgs.reused} → {out}")
+    pages = sum(1 for _ in out.rglob("*.html")) - redirects
+    print(f"Готово: {pages} HTML-страниц и {redirects} перенаправлений со старых адресов; "
+          f"картинок создано {imgs.made}, взято из кэша {imgs.reused} → {out}")
 
 
 def serve(out: Path, port: int) -> None:

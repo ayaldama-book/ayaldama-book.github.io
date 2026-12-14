@@ -129,7 +129,6 @@ html:not(.js) .js-only { display: none !important; }
   padding: env(safe-area-inset-top) max(6px, env(safe-area-inset-right)) 0 max(6px, env(safe-area-inset-left));
   background: var(--bg);
   border-bottom: 1px solid var(--border);
-  transition: transform .25s ease;
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .bar {
@@ -138,7 +137,6 @@ html:not(.js) .js-only { display: none !important; }
     backdrop-filter: saturate(1.4) blur(14px);
   }
 }
-.bar.is-hidden { transform: translateY(-100%); }
 .brand {
   margin-right: auto; padding: 8px 6px;
   font: 700 21px/1 var(--font-head); letter-spacing: .08em; text-transform: uppercase;
@@ -366,6 +364,9 @@ html:not(.js) .js-only { display: none !important; }
 .foot-nav a { color: var(--text); }
 .foot-nav [aria-current] { font-weight: 700; text-decoration: none; }
 .foot p { margin: 0; }
+.foot-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.foot-legal p { flex: 1 1 14rem; }
+.cc-badge { display: block; flex: none; width: 88px; height: auto; }
 
 /* ---------- нижние панели: оглавление и настройки ---------- */
 dialog { padding: 0; border: 0; background: var(--bg); color: var(--text); }

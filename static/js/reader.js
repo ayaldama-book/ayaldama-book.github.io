@@ -366,25 +366,4 @@
     }));
     lightbox.addEventListener('click', () => lightbox.close());
   }
-
-  /* ---------- верхняя панель прячется при чтении ---------- */
-  const topBar = d.getElementById('bar');
-  if (topBar) {
-    let lastY = window.scrollY;
-    let pending = false;
-    window.addEventListener('scroll', () => {
-      if (pending) return;
-      pending = true;
-      requestAnimationFrame(() => {
-        pending = false;
-        const y = window.scrollY;
-        if (y < 40) { topBar.classList.remove('is-hidden'); lastY = y; return; }
-        if (Math.abs(y - lastY) < 8) return;
-        const busy = topBar.querySelector('details[open]') || topBar.contains(d.activeElement);
-        topBar.classList.toggle('is-hidden', y > lastY && y > 160 && !busy);
-        lastY = y;
-      });
-    }, { passive: true });
-    topBar.addEventListener('focusin', () => topBar.classList.remove('is-hidden'));
-  }
 })();
